@@ -16,13 +16,14 @@
     "receipt": "title-build.json",
     "players": 1,
     "native_fps": 30,
-    "interpolation_fps": 30,
-    "internal_scale": 1,
-    "widescreen": false
+    "interpolation_fps": 60,
+    "internal_scale": 2,
+    "widescreen": true
   },
   "build": {
     "recipe": "function-native",
     "function_arguments": [],
+    "hooks": "hooks/presentation.py",
     "rel_archives": [
       "M1_carde_1.fsys",
       "M1_gym_1F.fsys",
