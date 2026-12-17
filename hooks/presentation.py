@@ -80,7 +80,7 @@ def after_dol(directory, profile, options):
     found = set()
     for path in directory.glob("native_[0-9]*.c"):
         text = path.read_text(encoding="utf-8")
-        changed = "dr_native_ui_view_begin(" in text
+        changed = "dr_native_ui_view_pixel_aspect(" in text
         for address, register in targets.items():
             header = f"static void dr_native_body_{address}(DrNativeCpu* cpu, u8* mem) {{"
             if header not in text:
