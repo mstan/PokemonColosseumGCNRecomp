@@ -1,0 +1,53 @@
+{
+  "name": "Pok\u00e9mon Colosseum",
+  "disc_id": "GC6E01",
+  "disc_number": 0,
+  "revision": 0,
+  "disc_size": 1459978240,
+  "disc_sha256": "78c4074429fa598b97bfac296bf8e0f7e93f5cb6d8679f8d2653ca902820f6c5",
+  "dol_sha256": "7e6c00a3bd632126d5466cbab856c63ac3c52a5da20b60dba7e756538152c9f4",
+  "annotation_repository": "https://github.com/dougchansan/pkmn-colosseum.git",
+  "annotation_commit": "276ea9505643b7b392638811e1c09edae06c1a8f",
+  "annotation_config": "config/GC6E01/config.yml",
+  "annotation_overlay": true,
+  "application": {
+    "executable": "PokemonColosseum",
+    "profile_name": "PokemonColosseum",
+    "receipt": "title-build.json",
+    "players": 1,
+    "native_fps": 30,
+    "interpolation_fps": 30,
+    "internal_scale": 1,
+    "widescreen": false
+  },
+  "build": {
+    "recipe": "function-native",
+    "function_arguments": [],
+    "rel_archives": [
+      "M1_carde_1.fsys",
+      "M1_gym_1F.fsys",
+      "M1_gym_1F_bf.fsys",
+      "M1_gym_B1.fsys",
+      "M1_houseA_1F.fsys",
+      "M1_houseA_1F_bf.fsys",
+      "M1_houseA_2F.fsys",
+      "M1_houseB_1F.fsys",
+      "M1_houseC_1F.fsys",
+      "M1_out.fsys",
+      "M1_out_bf.fsys",
+      "M1_pc_1F.fsys",
+      "M1_pc_B1.fsys",
+      "M1_shop_1F.fsys",
+      "M1_shop_2F.fsys",
+      "M1_stadium_1F.fsys",
+      "M1_water_colo.fsys",
+      "S1_out.fsys",
+      "S1_out_bf.fsys",
+      "S1_shop_1F.fsys",
+      "common.fsys",
+      "pda_menu.fsys",
+      "pocket_menu.fsys",
+      "world_map.fsys"
+    ]
+  }
+}
