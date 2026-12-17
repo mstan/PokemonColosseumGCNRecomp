@@ -1,4 +1,4 @@
-# Pokémon Colosseum
+# Pokemon Colosseum
 
 This private gcnllr title targets the U.S. GameCube game disc (GC6E01, revision 0). Select your original game image in the launcher and press Play. The bonus disc is a different program.
 

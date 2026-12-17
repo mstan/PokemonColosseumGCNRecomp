@@ -1,5 +1,5 @@
 {
-  "name": "Pok\u00e9mon Colosseum",
+  "name": "Pokemon Colosseum",
   "disc_id": "GC6E01",
   "disc_number": 0,
   "revision": 0,
@@ -12,6 +12,7 @@
   "annotation_overlay": true,
   "application": {
     "executable": "PokemonColosseum",
+    "pipeline_manifest": "shaders/pipelines.json",
     "profile_name": "PokemonColosseum",
     "receipt": "title-build.json",
     "players": 1,

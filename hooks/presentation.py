@@ -29,10 +29,10 @@ def projection(body, register):
 
 
 def after_dol(directory, profile, options):
-    # Native views are absolute, so a text draw nested in a panel has the
-    # same width and scissor as the surrounding panel.
+    # A text or sprite helper called from an anchored panel must keep the
+    # parent transform. Standalone helpers still use the centered canvas.
     begin = """    const float aspect = dr_native_ui_view_pixel_aspect(640,480);
-    const u32 view = dr_native_ui_view_begin(cpu,aspect > 1.f ? aspect : 1.f,0.f);"""
+    const u32 view = dr_native_ui_view_begin_default(cpu,aspect > 1.f ? aspect : 1.f,0.f);"""
     end = "dr_native_ui_view_end(cpu,view);"
     views = {
         "0x8001DACC": "spriteDrawBlendTexture",
@@ -44,11 +44,36 @@ def after_dol(directory, profile, options):
         "0x800FC7E0": "msgTaskDraw",
         "0x801058CC": "winMsgDraw",
         "0x80108580": "winSpriteDrawTexture",
-        "0x80108C14": "winSpriteDraw",
     }
     hooks = {address: (begin, end) for address in views}
+    # menuDaemon passes the window in r3 and the sprite in r4 on both
+    # draw lists. Other callers can use temporary sprite contexts.
+    hooks["0x80108C14"] = ("""    const float aspect = dr_native_ui_view_pixel_aspect(640,480);
+    float anchor = 0.f;
+    if (aspect > 1.f && (cpu->lr == DR_NATIVE_GUEST_PC(0x80102E28u) ||
+                         cpu->lr == DR_NATIVE_GUEST_PC(0x80102E48u))) {
+        const u32 window = dr_native_memory_read(cpu,mem,cpu->gpr[3]+4u,4,true,cpu->work);
+        switch (window) {
+        case 0x47: case 0x48: case 0x4a:  /* player status */
+        case 0xf1: case 0xf2:             /* player party markers */
+        case 0x4b: case 0x4c: case 0x50:  /* commands, moves and battle messages */
+            anchor = -1.f;
+            break;
+        case 0x45: case 0x46: case 0x49:  /* opponent status */
+        case 0xf3: case 0xf4:             /* opponent party markers */
+            anchor = 1.f;
+            break;
+        case 0xff: {                      /* one target cursor per battler */
+            const u32 item = dr_native_memory_read(cpu,mem,cpu->gpr[4]+6u,2,true,cpu->work);
+            if (item == 0x1258 || item == 0x1259) anchor = -1.f;
+            if (item == 0x125a || item == 0x125b) anchor = 1.f;
+            break;
+        }
+        }
+    }
+    const u32 view = dr_native_ui_view_begin_default(cpu,aspect > 1.f ? aspect : 1.f,anchor);""", end)
     # THPGXYuv2RgbDraw is prerecorded 4:3 artwork, including the intro.
-    hooks["0x801E1E1C"] = (begin + """
+    hooks["0x801E1E1C"] = (begin.replace("begin_default", "begin") + """
     if (aspect > 1.f) dr_native_ui_view_artwork(1.f/aspect);""", end)
     wrap_bodies(directory, hooks)
     targets = {"800BD2E0": 4, "800BD394": 7}
