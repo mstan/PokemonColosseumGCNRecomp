@@ -46,32 +46,43 @@ def after_dol(directory, profile, options):
         "0x80108580": "winSpriteDrawTexture",
     }
     hooks = {address: (begin, end) for address in views}
-    # menuDaemon passes the window in r3 and the sprite in r4 on both
-    # draw lists. Other callers can use temporary sprite contexts.
-    hooks["0x80108C14"] = ("""    const float aspect = dr_native_ui_view_pixel_aspect(640,480);
-    float anchor = 0.f;
-    if (aspect > 1.f && (cpu->lr == DR_NATIVE_GUEST_PC(0x80102E28u) ||
-                         cpu->lr == DR_NATIVE_GUEST_PC(0x80102E48u))) {
-        const u32 window = dr_native_memory_read(cpu,mem,cpu->gpr[3]+4u,4,true,cpu->work);
+    hooks["0x80108C14"] = (begin, end)  # winSpriteDraw
+    # GSgfx records the sprite camera before it plays the command buffer.
+    # Offset the render origin used to build that camera, leaving the menu
+    # coordinates and input untouched. menuDaemon holds its window in r28.
+    # winSpriteDraw holds it in r25 and its callback sprite in r26, then
+    # restores the window origin. Other origins, including the reset, pass through.
+    hooks["0x800FE6D0"] = ("""    const u32 original_x = cpu->gpr[3];
+    const bool menu = cpu->lr == DR_NATIVE_GUEST_PC(0x80102E0Cu);
+    const bool callback = cpu->lr == DR_NATIVE_GUEST_PC(0x80108CDCu);
+    const bool restore = cpu->lr == DR_NATIVE_GUEST_PC(0x80108D00u);
+    const float aspect = dr_native_ui_view_pixel_aspect(640,480);
+    if (aspect > 1.f && (menu || callback || restore)) {
+        const u32 context = cpu->nonvolatile_gpr[(menu ? 28 : 25) - 14];
+        const u32 window = dr_native_memory_read(cpu,mem,context+4u,4,true,cpu->work);
+        int anchor = 0;
         switch (window) {
         case 0x47: case 0x48: case 0x4a:  /* player status */
         case 0xf1: case 0xf2:             /* player party markers */
         case 0x4b: case 0x4c: case 0x50:  /* commands, moves and battle messages */
-            anchor = -1.f;
+            anchor = -1;
             break;
         case 0x45: case 0x46: case 0x49:  /* opponent status */
         case 0xf3: case 0xf4:             /* opponent party markers */
-            anchor = 1.f;
+            anchor = 1;
             break;
         case 0xff: {                      /* one target cursor per battler */
-            const u32 item = dr_native_memory_read(cpu,mem,cpu->gpr[4]+6u,2,true,cpu->work);
-            if (item == 0x1258 || item == 0x1259) anchor = -1.f;
-            if (item == 0x125a || item == 0x125b) anchor = 1.f;
+            if (!callback) break;
+            const u32 item = dr_native_memory_read(cpu,mem,cpu->nonvolatile_gpr[26-14]+6u,2,true,cpu->work);
+            if (item == 0x1258 || item == 0x1259) anchor = -1;
+            if (item == 0x125a || item == 0x125b) anchor = 1;
             break;
         }
         }
-    }
-    const u32 view = dr_native_ui_view_begin_default(cpu,aspect > 1.f ? aspect : 1.f,anchor);""", end)
+        /* 608 visible sprite units across the native camera. */
+        const int extra = (int)(304.f * (aspect - 1.f) + .5f);
+        cpu->gpr[3] = original_x + (u32)(anchor * extra);
+    }""", "cpu->gpr[3] = original_x;")
     # THPGXYuv2RgbDraw is prerecorded 4:3 artwork, including the intro.
     hooks["0x801E1E1C"] = (begin.replace("begin_default", "begin") + """
     if (aspect > 1.f) dr_native_ui_view_artwork(1.f/aspect);""", end)
