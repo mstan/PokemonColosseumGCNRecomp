@@ -64,7 +64,7 @@ def after_dol(directory, profile, options):
         switch (window) {
         case 0x47: case 0x48: case 0x4a:  /* player status */
         case 0xf1: case 0xf2:             /* player party markers */
-        case 0x4b: case 0x4c: case 0x50:  /* commands, moves and battle messages */
+        case 0x4b: case 0x4c: case 0x50:  /* commands, moves and battle window */
             anchor = -1;
             break;
         case 0x45: case 0x46: case 0x49:  /* opponent status */
@@ -72,7 +72,8 @@ def after_dol(directory, profile, options):
             anchor = 1;
             break;
         case 0xff: {                      /* one target cursor per battler */
-            if (!callback) break;
+            /* The callback selects visibility. Its texture follows the camera reset. */
+            if (!restore) break;
             const u32 item = dr_native_memory_read(cpu,mem,cpu->nonvolatile_gpr[26-14]+6u,2,true,cpu->work);
             if (item == 0x1258 || item == 0x1259) anchor = -1;
             if (item == 0x125a || item == 0x125b) anchor = 1;
