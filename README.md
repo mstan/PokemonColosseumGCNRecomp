@@ -2,7 +2,9 @@
 
 This private gcnllr title targets the U.S. GameCube game disc (GC6E01, revision 0). Select your original game image in the launcher and press Play. The bonus disc is a different program.
 
-The initial configuration uses a GameCube controller in port 1, original 4:3 framing, native resolution and no frame interpolation. No handheld files are needed for this configuration.
+Use a GameCube controller in port 1. No handheld files are needed to play the story.
+
+On a fresh profile, **Mods** starts with **Widescreen** set to **Fit to screen**, **Frame interpolation** at **60 fps** and **Internal resolution** at **2×**. Widen the window to see more of the scene. Each setting can be changed independently. Turn all three off for the original 4:3 view, frame rate and resolution.
 
 ## Developer build
 
