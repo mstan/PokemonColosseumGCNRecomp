@@ -17,8 +17,11 @@ def projection(body, register):
     block = body[start:end]
     if block.count(fifo + store) != 1:
         raise ValueError("Unexpected GX projection FIFO sequence")
+    # HSD_CObjSetCurrent uses a separate GX call in render pass 3. Its
+    # square shadow texture and border quads share the original frustum.
     adjust = f"""    const float aspect = dr_native_ui_view_pixel_aspect(640,480);
-    const bool wide = aspect > 1.f && dr_native_memory_read(cpu,mem,r[{register}]+0x420u,4,true,work)==0;
+    const bool shadow = cpu->lr == DR_NATIVE_GUEST_PC(0x80195BE4u);
+    const bool wide = !shadow && aspect > 1.f && dr_native_memory_read(cpu,mem,r[{register}]+0x420u,4,true,work)==0;
     const double focal = wide ? f[0].lane[0]/aspect : f[0].lane[0];
 """
     block = block.replace(fifo + store, fifo + adjust + store.replace("f[0].lane[0]", "focal"))
