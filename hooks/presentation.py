@@ -105,12 +105,20 @@ def after_dol(directory, profile, options):
     # THPGXYuv2RgbDraw is prerecorded 4:3 artwork, including the intro.
     hooks["0x801E1E1C"] = (begin.replace("begin_default", "begin") + """
     if (aspect > 1.f) dr_native_ui_view_artwork(1.f/aspect);""", end)
+    # Only the SIProbe inside cardeWaitMessage's connection loop. Its first
+    # probe has already sampled the initial state. r31 is set once a socket
+    # has been seen without a GBA. Repeated requests must see a fresh edge.
+    hooks["0x800D0F44"] = ("""    if (cpu->lr == DR_NATIVE_GUEST_PC(0x80087C08u))
+        dr_native_gba_power(cpu,cpu->gpr[3],cpu->nonvolatile_gpr[31-14] != 0);""", "")
     wrap_bodies(directory, hooks)
     targets = {"800BD2E0": 4, "800BD394": 7, "800D2F34": None}
     found = set()
     for path in directory.glob("native_[0-9]*.c"):
         text = path.read_text(encoding="utf-8")
         changed = "dr_native_ui_view_pixel_aspect(" in text
+        if "dr_native_gba_power(" in text:
+            text = '#include "gcnllr/native_gba.h"\n' + text
+            changed = True
         for address, register in targets.items():
             header = f"static void dr_native_body_{address}(DrNativeCpu* cpu, u8* mem) {{"
             if header not in text:

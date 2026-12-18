@@ -28,6 +28,7 @@
       "file": "colbtl.bin",
       "sha256": "88d48de2bb2255527012671486663fdd73c063ba9979d8ee07bf678fb7622f74",
       "gcmb": {
+        "pad_ports": 1,
         "offset": 992,
         "sha256": "77017a3498ab62c30dc7d00ce5951b905364f651afed5a0e6d913ea7412cdae5",
         "alternate_sha256": "a2517e738622bbc2c959392450548fb7df455cec9e300c5a602116eb3c594e25",

@@ -6,11 +6,13 @@ Use a GameCube controller in port 1. No handheld files are needed to play the st
 
 ## GBA link
 
-To register a party, open **Player 2** in the launcher. Choose **Game Boy Advance**, then select the original English game (.gba or a ZIP with one .gba) and its 128 KiB battery save (.sav or .srm). Ruby and Sapphire revisions 1 and 2, Emerald and FireRed revision 0, and LeafGreen revisions 0 and 1 are recognized. Pick an input device if you need to operate the handheld. Start Battle Mode with Player 1 and choose the GBA registration option. At the power prompt, press **Z + D-pad Right** on Player 1. The handheld window opens after the download.
+To register a party, save at a Pokemon Center in the GBA game. In the launcher's **Player 2** card, set **Type** to **Game Boy Advance** and choose the original English game (.gba or a ZIP with one .gba) and its 128 KiB battery save (.sav or .srm). Ruby and Sapphire revisions 1 and 2, Emerald and FireRed revision 0, and LeafGreen revisions 0 and 1 are recognized.
 
-Each player has an independent working copy under the profile's `gba` folder. Selecting the same game and imported save on the same port reuses that progress. Keep the original save as a backup. To play without a handheld, change Type back to **GameCube controller**.
+Start Battle Mode with Player 1 and choose GBA registration. The game asks for socket 2 and the handheld connects automatically. The handheld window opens after the download. Registration checks the party against the battle rules.
 
-For a multiplayer battle, configure the other players' cartridges first. When Player 1 has a cartridge selected, that port starts as a GameCube controller. Use Player 1's **Z + D-pad** to switch a cartridge on or off when prompted. Up controls socket 1, Right controls 2, Down controls 3 and Left controls 4. Powering off resets the handheld. Wait for saving to finish first.
+Player 1 starts with the GameCube controller and can select a GBA for multiplayer. Players 2 through 4 can select Off or Game Boy Advance. Assign an input device to each handheld you want to control. Each player has an independent working copy under the profile's 'gba' folder. Reusing the same game and imported save on that port resumes that copy. Keep the original as a backup.
+
+Optional local cover art goes beside the launcher in artwork/GC6E01/ for the disc and artwork/gba/ for cartridge covers named after the game, such as Pokemon FireRed.png.
 
 On a fresh profile, **Mods** starts with **Widescreen** set to **Fit to screen**, **Frame interpolation** at **60 fps** and **Internal resolution** at **2×**. Widen the window to see more of the scene. Each setting can be changed independently. Turn all three off for the original 4:3 view, frame rate and resolution.
 
