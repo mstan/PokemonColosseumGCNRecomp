@@ -15,7 +15,7 @@
     "pipeline_manifest": "shaders/pipelines.json",
     "profile_name": "PokemonColosseum",
     "receipt": "title-build.json",
-    "players": 1,
+    "players": 4,
     "native_fps": 30,
     "interpolation_fps": 60,
     "internal_scale": 2,
@@ -23,6 +23,86 @@
   },
   "build": {
     "recipe": "function-native",
+    "gba_link": {
+      "ports": 4,
+      "file": "colbtl.bin",
+      "sha256": "88d48de2bb2255527012671486663fdd73c063ba9979d8ee07bf678fb7622f74",
+      "gcmb": {
+        "offset": 992,
+        "sha256": "77017a3498ab62c30dc7d00ce5951b905364f651afed5a0e6d913ea7412cdae5",
+        "alternate_sha256": "a2517e738622bbc2c959392450548fb7df455cec9e300c5a602116eb3c594e25",
+        "cartridges": {
+          "0fdd36e92b75bed65d09df4635ab0b707b288c2bf1dc4c6e7a4a4f0eebe9d64c": {
+            "name": "Pokemon Ruby",
+            "save_blocks": [
+              "0x890",
+              "0x3ac0",
+              "0x83d0"
+            ]
+          },
+          "0d80909998a901c7edef5942068585bc855a85aec7e083aa6aeff84a5b2f8ec0": {
+            "name": "Pokemon Ruby",
+            "save_blocks": [
+              "0x890",
+              "0x3ac0",
+              "0x83d0"
+            ]
+          },
+          "02ca41513580a8b780989dee428df747b52a0b1a55bec617886b4059eb1152fb": {
+            "name": "Pokemon Sapphire",
+            "save_blocks": [
+              "0x890",
+              "0x3ac0",
+              "0x83d0"
+            ]
+          },
+          "2f680a43e5c57aede4cb3b2cb04f7e15079efc122c88edaacfd6026db6e920ac": {
+            "name": "Pokemon Sapphire",
+            "save_blocks": [
+              "0x890",
+              "0x3ac0",
+              "0x83d0"
+            ]
+          },
+          "a9dec84dfe7f62ab2220bafaef7479da0929d066ece16a6885f6226db19085af": {
+            "name": "Pokemon Emerald",
+            "client_offset": "0x9aa144",
+            "save_blocks": [
+              "0xf2c",
+              "0x3d88",
+              "0x83d0"
+            ]
+          },
+          "3d0c79f1627022e18765766f6cb5ea067f6b5bf7dca115552189ad65a5c3a8ac": {
+            "name": "Pokemon FireRed",
+            "client_offset": "0x703860",
+            "save_blocks": [
+              "0xf24",
+              "0x3d68",
+              "0x83d0"
+            ]
+          },
+          "2f978f635b9593f6ca26ec42481c53a6b39f6cddd894ad5c062c1419fac58825": {
+            "name": "Pokemon LeafGreen",
+            "client_offset": "0x7031ac",
+            "save_blocks": [
+              "0xf24",
+              "0x3d68",
+              "0x83d0"
+            ]
+          },
+          "78d310d557ceebc593bd393acc52d1b19a8f023fec40bc200e6063880d8531fc": {
+            "name": "Pokemon LeafGreen",
+            "client_offset": "0x70313c",
+            "save_blocks": [
+              "0xf24",
+              "0x3d68",
+              "0x83d0"
+            ]
+          }
+        }
+      }
+    },
     "function_arguments": [],
     "hooks": "hooks/presentation.py",
     "rel_archives": [
