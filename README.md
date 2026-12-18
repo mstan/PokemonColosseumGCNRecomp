@@ -1,4 +1,11 @@
-# Pokemon Colosseum
+# Pokémon Colosseum
+
+> [!WARNING]
+> **Early preview — playtesters wanted**
+>
+> This game boots and appears to run well, but hasn’t been tested from start to finish.
+>
+> We’re sharing the source to show what [gcnllr](https://github.com/mstan/gcnllr) can do and find early playtesters. Build from source or [join RAID](https://discord.gg/Ad9BwSzctP) to request a playtest build.
 
 Select the U.S. GameCube disc image (GC6E01, revision 0) in the launcher and press **Play**. For Story Mode, use a GameCube controller in port 1. You can play the story without a GBA. The bonus disc is a separate game image.
 
@@ -64,3 +71,13 @@ python gcnllr/tools/title.py --title title.json build --quality release --disc "
 The build checks the original disc, extracts the declared FSYS modules and checks the main executable and 25 modules against [pinned annotations](https://github.com/dougchansan/pkmn-colosseum/tree/276ea9505643b7b392638811e1c09edae06c1a8f/config/GC6E01). The retail image supplies the program and game data. The map covers a subset of the game's modules. The engine retains its counted fallback for uncovered code.
 
 See [third-party notices](THIRD_PARTY_NOTICES.md) and [engine licensing](gcnllr/THIRD_PARTY.md). The MIT license applies to original title integration work only.
+
+---
+
+<p align="center">
+  <sub><b>R.A.I.D. — Retro AI Development</b> · a Discord for AI-assisted retro reverse-engineering, decomp &amp; recomp</sub>
+</p>
+
+<p align="center">
+  <a href="https://discord.gg/Ad9BwSzctP"><img src=".github/raid-discord.png" alt="Join the Retro AI Development (R.A.I.D.) Discord" width="200"></a>
+</p>
