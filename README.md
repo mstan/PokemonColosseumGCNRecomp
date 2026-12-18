@@ -12,7 +12,7 @@ Start Battle Mode with Player 1 and choose GBA registration. The game asks for s
 
 Player 1 starts with the GameCube controller and can select a GBA for multiplayer. Players 2 through 4 can select Off or Game Boy Advance. Assign an input device to each handheld you want to control. Each player has an independent working copy under the profile's 'gba' folder. Reusing the same game and imported save on that port resumes that copy. Keep the original as a backup.
 
-Optional local cover art goes beside the launcher in artwork/GC6E01/ for the disc and artwork/gba/ for cartridge covers named after the game, such as Pokemon FireRed.png.
+The launcher looks for optional local artwork beside the executable. Place disc cover art in `artwork/GC6E01/` and full cartridge front images in `artwork/gba/cartridges/`, named after the game (for example, `Pokemon FireRed.png`).
 
 On a fresh profile, **Mods** starts with **Widescreen** set to **Fit to screen**, **Frame interpolation** at **60 fps** and **Internal resolution** at **2×**. Widen the window to see more of the scene. Each setting can be changed independently. Turn all three off for the original 4:3 view, frame rate and resolution.
 
