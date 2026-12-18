@@ -104,7 +104,18 @@
         }
       }
     },
-    "function_arguments": [],
+    "sdk": {
+      "pad_read": "0x800AB150",
+      "unused": 0,
+      "save_context_call": "0x800A1838",
+      "load_context_rfi": "0x8009BD24"
+    },
+    "function_arguments": [
+      "build.sdk.pad_read",
+      "build.sdk.unused", "build.sdk.unused",
+      "build.sdk.unused", "build.sdk.unused", "build.sdk.unused",
+      "build.sdk.save_context_call", "build.sdk.load_context_rfi"
+    ],
     "hooks": "hooks/presentation.py",
     "rel_archives": [
       "M1_carde_1.fsys",
