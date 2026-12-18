@@ -6,7 +6,7 @@ from native_hook_codegen import wrap_bodies
 def projection(body, register):
     # GXSetProjection and GXSetProjectionv keep a readable copy in GXData.
     # Only change the horizontal focal length sent to XF. Leave the cached
-    # matrix, CPU projection, orthographic passes and screen fades intact.
+    # matrix, orthographic passes and screen fades intact.
     load = f"    {{ u32 ea = r[{register}] + 0x00000424u;\n    f[0].lane[1] ="
     fifo = "    { u32 ea = r[5] + 0xFFFF8000u;\n"
     store = "    dr_native_memory_write(cpu,mem,ea,4,dr_native_float32_bits(f[0].lane[0]),true, work);"
@@ -26,6 +26,23 @@ def projection(body, register):
 """
     block = block.replace(fifo + store, fifo + adjust + store.replace("f[0].lane[0]", "focal"))
     return body[:start] + block + body[end:]
+
+
+def visibility_projection(body):
+    # GSboundIsVisible projects both object corners through gfxWorldToScreen.
+    # Match the perspective scale at the local GXProject copy, keeping depth,
+    # vertical bounds, flare placement and the shared camera matrix unchanged.
+    store = """    { u32 ea = r[1] + 0x00000030u;
+    dr_native_memory_write(cpu,mem,ea,4,dr_native_float32_bits(f[3].lane[0]),true, work);"""
+    if body.count(store) != 1:
+        raise ValueError("Missing or ambiguous visibility focal length")
+    return body.replace(store, """    { u32 ea = r[1] + 0x00000030u;
+    const u32 caller = dr_native_memory_read(cpu,mem,r[1]+0x64u,4,true,work);
+    const bool bounds = caller == DR_NATIVE_GUEST_PC(0x801911ECu) ||
+                        caller == DR_NATIVE_GUEST_PC(0x801911FCu);
+    const float aspect = bounds ? dr_native_ui_view_pixel_aspect(640,480) : 1.f;
+    const double focal = aspect > 1.f ? f[3].lane[0]/aspect : f[3].lane[0];
+    dr_native_memory_write(cpu,mem,ea,4,dr_native_float32_bits(focal),true, work);""")
 
 
 def after_dol(directory, profile, options):
@@ -67,6 +84,7 @@ def after_dol(directory, profile, options):
         case 0x4b: case 0x4c: case 0x50:  /* commands, moves and battle window */
             anchor = -1;
             break;
+        case 0x41: case 0x109:            /* field menu, both layouts */
         case 0x45: case 0x46: case 0x49:  /* opponent status */
         case 0xf3: case 0xf4:             /* opponent party markers */
             anchor = 1;
@@ -88,7 +106,7 @@ def after_dol(directory, profile, options):
     hooks["0x801E1E1C"] = (begin.replace("begin_default", "begin") + """
     if (aspect > 1.f) dr_native_ui_view_artwork(1.f/aspect);""", end)
     wrap_bodies(directory, hooks)
-    targets = {"800BD2E0": 4, "800BD394": 7}
+    targets = {"800BD2E0": 4, "800BD394": 7, "800D2F34": None}
     found = set()
     for path in directory.glob("native_[0-9]*.c"):
         text = path.read_text(encoding="utf-8")
@@ -101,7 +119,9 @@ def after_dol(directory, profile, options):
                 raise ValueError("Duplicate projection function " + address)
             start = text.index(header)
             stop = text.index("\n}\n", start)
-            text = text[:start] + projection(text[start:stop], register) + text[stop:]
+            body = text[start:stop]
+            adjusted = visibility_projection(body) if register is None else projection(body, register)
+            text = text[:start] + adjusted + text[stop:]
             found.add(address)
             changed = True
         if changed:
