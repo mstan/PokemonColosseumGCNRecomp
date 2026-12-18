@@ -108,8 +108,29 @@ def after_dol(directory, profile, options):
     # Only the SIProbe inside cardeWaitMessage's connection loop. Its first
     # probe has already sampled the initial state. r31 is set once a socket
     # has been seen without a GBA. Repeated requests must see a fresh edge.
-    hooks["0x800D0F44"] = ("""    if (cpu->lr == DR_NATIVE_GUEST_PC(0x80087C08u))
-        dr_native_gba_power(cpu,cpu->gpr[3],cpu->nonvolatile_gpr[31-14] != 0);""", "")
+    hooks["0x800D0F44"] = ("""    if (cpu->lr == DR_NATIVE_GUEST_PC(0x80087C08u) &&
+        dr_native_gba_power(cpu,cpu->gpr[3],cpu->nonvolatile_gpr[31-14] != 0)) {
+        /* Four GBAs: the last controller no longer supplies PAD interrupts.
+         * Release its channel through the SDK before SIProbe reads the type. */
+        extern void dr_native_800D0464(DrNativeCpu*, u8*); /* SIDisablePolling */
+        const u32 port=cpu->gpr[3], caller=cpu->lr;
+        /* With no PAD left, inputPadCallback cannot publish the last
+         * removal. Invalidate only the matching connected GSinput entry
+         * and its PADStatus sample. mainPadPollTask will then keep polling
+         * the GBA. The game still validates its own link and party. */
+        const u32 pad=0x80401C10u + port*0x6Cu;
+        if (dr_native_memory_read(cpu,mem,pad,4,true,cpu->work)==port+1 &&
+            dr_native_memory_read(cpu,mem,pad+0x0Cu,4,true,cpu->work)==0) {
+            dr_native_memory_write(cpu,mem,pad+0x0Cu,4,3,true,cpu->work);
+            for (u32 i=0; i<12; i+=4)
+                dr_native_memory_write(cpu,mem,pad+0x18u+i,4,0,true,cpu->work);
+        }
+        cpu->gpr[3]=0x80000000u >> port;
+        dr_native_800D0464(cpu,mem);
+        if(cpu->resume)return;
+        cpu->gpr[3]=port;
+        cpu->lr=caller;
+    }""", "")
     wrap_bodies(directory, hooks)
     targets = {"800BD2E0": 4, "800BD394": 7, "800D2F34": None}
     found = set()
